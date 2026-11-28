@@ -29,7 +29,7 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		'dup-frame-num': { short: 'n', type: 'string' },
+		'dup-frame-num': { short: 'n' },
 	})
 
 	if (!files.length)

@@ -54,9 +54,9 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		profile: { short: 'p', type: 'string', default: String(ProresProfiles.default) },
-		start: { short: 's', type: 'string' },
-		end: { short: 'e', type: 'string' },
+		profile: { short: 'p', default: String(ProresProfiles.default) },
+		start: { short: 's' },
+		end: { short: 'e' },
 	})
 
 	if (!ProresProfiles.isValid(Number(values.profile)))

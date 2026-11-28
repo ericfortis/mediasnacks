@@ -33,9 +33,9 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		width: { type: 'string', default: '-2' },
-		height: { type: 'string', default: '-2' },
-		outdir: { type: 'string', default: '' },
+		width: { default: '-2' },
+		height: { default: '-2' },
+		outdir: { default: '' },
 		overwrite: { short: 'y', type: 'boolean' },
 	})
 

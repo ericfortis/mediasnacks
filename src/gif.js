@@ -20,8 +20,8 @@ OPTIONS
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		fps: { short: 'f', type: 'string', default: String(FPS) },
-		width: { short: 'w', type: 'string', default: String(WIDTH) },
+		fps: { short: 'f', default: String(FPS) },
+		width: { short: 'w', default: String(WIDTH) },
 	})
 
 	if (!files.length)

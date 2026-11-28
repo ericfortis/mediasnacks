@@ -23,9 +23,9 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		fps: { type: 'string' },
-		start: { short: 's', type: 'string' },
-		end: { short: 'e', type: 'string' },
+		fps: {},
+		start: { short: 's' },
+		end: { short: 'e' },
 	})
 
 	const { fps, start, end } = values

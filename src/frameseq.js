@@ -29,10 +29,10 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		fps: { short: 'f', type: 'string' },
-		start: { short: 's', type: 'string' },
-		end: { short: 'e', type: 'string' },
-		outdir: { type: 'string', default: '' },
+		fps: { short: 'f' },
+		start: { short: 's' },
+		end: { short: 'e' },
+		outdir: { default: '' },
 	})
 
 	const { fps, start, end, outdir } = values

@@ -21,8 +21,8 @@ SEE ALSO
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		start: { short: 's', type: 'string' },
-		end: { short: 'e', type: 'string' },
+		start: { short: 's' },
+		end: { short: 'e' },
 	})
 
 	if (!files.length)

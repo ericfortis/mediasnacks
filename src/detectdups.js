@@ -30,8 +30,8 @@ SEE ALSO
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		seek: { short: 's', type: 'string', },
-		duration: { short: 'd', type: 'string' },
+		seek: { short: 's' },
+		duration: { short: 'd' },
 	})
 
 	if (files.length !== 1)

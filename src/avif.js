@@ -26,7 +26,7 @@ DEPENDENCIES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		outdir: { type: 'string', default: '' },
+		outdir: { default: '' },
 		overwrite: { short: 'y', type: 'boolean' },
 		progressive: { short: 'p', type: 'boolean' },
 	})

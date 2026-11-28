@@ -19,8 +19,8 @@ OPTIONS
 
 export default async function main() {
 	const { values, positionals } = await parseOptions(HELP, {
-		'left-delimiter': { type: 'string', default: LEFT_DELIM },
-		'right-delimiter': { type: 'string', default: RIGHT_DELIM },
+		'left-delimiter': { default: LEFT_DELIM },
+		'right-delimiter': { default: RIGHT_DELIM },
 	})
 
 	const dir = positionals[0] || process.cwd()

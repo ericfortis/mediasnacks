@@ -13,6 +13,9 @@ export async function parseOptions(helpText, options = {}, config = {}) {
 	helpText = helpText.trim()
 	options.help = { short: 'h', type: 'boolean' }
 
+	for (const opt of Object.values(options))
+		opt.type ??= 'string'
+
 	const { values, positionals } = parseArgs({
 		args: process.argv.slice(3),
 		allowPositionals: true,

@@ -25,7 +25,7 @@ EXAMPLES
 
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
-		width: { short: 'w', type: 'string', default: String(WIDTH) }
+		width: { short: 'w', default: String(WIDTH) }
 	})
 
 	const width = Number(values.width)

@@ -22,7 +22,7 @@ describe('parseOptions', () => {
 
 	test('globs pattern positionals and keeps verbatim literals', async () => {
 		const { values, positionals, files } = await parseOptions('HELP', {
-			outdir: { type: 'string', default: '' }
+			outdir: { default: '' }
 		}, {
 			args: ['--outdir', '/tmp', inTmpDir('file[12].png'), inTmpDir('file4[special].png')],
 		})
