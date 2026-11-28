@@ -1,4 +1,5 @@
 import { resolve, parse, join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { parseOptions } from './utils/parseOptions.js'
 import { ffmpegWithProgress } from './utils/ffmpeg.js'
 import { infoSummaryShort } from './info.js'
@@ -65,12 +66,20 @@ export default async function main() {
 		throw usage('Expected 1 argument: video file.')
 
 	const video = resolve(files[0])
-	const { name, dir } = parse(video)
-	const output = join(dir, `${name}.prores.mov`)
-
-	const { profile, start, end } = values
 	console.log(await infoSummaryShort(video))
-	await prores({ video, profile, start, end, output })
+	await prores({
+		video,
+		...values,
+		output: outputFilename(video)
+	})
+}
+
+function outputFilename(video) {
+	const { name, dir } = parse(video)
+	const candidate = join(dir, `${name}.mov`)
+	return existsSync(candidate)
+		? join(dir, `${name}.prores.mov`)
+		: candidate
 }
 
 export async function prores({ video, profile, start, end, output }) {
