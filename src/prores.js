@@ -34,9 +34,9 @@ DESCRIPTION
   Converts a video to Apple ProRes
 
 OPTIONS
-  -p, --profile <n>    Default: ${ProresProfiles.default}
-  -s, --start <time>   In time. Unset means beginning
-  -e, --end <time>     Out time. Unset means end
+  -p, --profile <n>    Default: ${ProresProfiles.default} (${ProresProfiles.profiles[ProresProfiles.default]})
+  -s, --start <time>   Unset by default (from beginning)
+  -e, --end   <time>   Unset by default (until end of video)
   
 PROFILES
 ${ProresProfiles.table().map(([num, name]) =>
