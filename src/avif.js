@@ -1,6 +1,6 @@
 import { join, basename, dirname } from 'node:path'
 import { parseOptions } from './utils/parseOptions.js'
-import { replaceExt, lstat } from './utils/fs-utils.js'
+import { replaceExt, lstat, replaceDir } from './utils/fs-utils.js'
 import { runSilently } from './utils/subprocess.js'
 
 
@@ -37,7 +37,7 @@ export default async function main() {
 	for (const file of files) {
 		await avif({
 			file,
-			outFile: join(values.outdir || dirname(file), replaceExt(basename(file), 'avif')),
+			outFile: replaceDir(values.outdir, replaceExt(file, '.avif')),
 			overwrite: values.overwrite,
 			progressive: values.progressive
 		})
@@ -54,7 +54,7 @@ export async function avif({ file, outFile, overwrite = false, progressive = fal
 
 	await runSilently('avifenc', [
 		file,
-		progressive ? ['--progressive'] : [],
+		progressive ? '--progressive' : [],
 		outFile
 	].flat())
 }
