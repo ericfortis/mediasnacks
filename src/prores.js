@@ -2,11 +2,19 @@ import { resolve, parse, join } from 'node:path'
 import { existsSync } from 'node:fs'
 import { parseOptions } from './utils/parseOptions.js'
 import { ffmpegWithProgress } from './utils/ffmpeg.js'
+import { runSilently } from './utils/subprocess.js'
+import { parseTimecode, toTimecode } from './utils/parseTimecode.js'
+import { replaceDir } from './utils/fs-utils.js'
 import { infoSummaryShort } from './info.js'
 
+const COMPRESSOR_BIN = '/Applications/Compressor.app/Contents/MacOS/Compressor'
+const COMPRESSOR_PRESETS_DIR = '/Applications/Compressor.app/Contents/PlugIns/Compressor/CompressorKit.bundle/Contents/Frameworks/Compressor.framework/Versions/A/Frameworks/StompUI.framework/Versions/A/Resources/BuiltInSettings/ProRes/'
+const COMPRESSOR_OUT_DIR = join(process.env.HOME, 'Movies') // Movies dir is allowed by default
 
 // https://github.com/oyvindln/vhs-decode/wiki/ProRes-The-Definitive-FFmpeg-Guide#profiles-can-be-the-following
 export const ProresProfiles = new class {
+	default = 3
+
 	profiles = {
 		// 10-bit color depth
 		0: '422 Proxy',
@@ -18,7 +26,15 @@ export const ProresProfiles = new class {
 		4: '4444',
 		5: '4444XQ'
 	}
-	default = 3
+
+	compressorPresets = {
+		0: COMPRESSOR_PRESETS_DIR + 'proRes422ProxyName.compressorsetting',
+		1: COMPRESSOR_PRESETS_DIR + 'proRes422LTName.compressorsetting',
+		2: COMPRESSOR_PRESETS_DIR + 'proRes422Name.compressorsetting',
+		3: COMPRESSOR_PRESETS_DIR + 'proRes422HQName.compressorsetting',
+		4: COMPRESSOR_PRESETS_DIR + 'proRes4444Name.compressorsetting',
+		5: COMPRESSOR_PRESETS_DIR + 'proRes4444XQName.compressorsetting',
+	}
 
 	list = () => Object.keys(this.profiles)
 	isValid = n => Object.hasOwn(this.profiles, n)
@@ -31,7 +47,7 @@ SYNOPSIS
   mediasnacks prores [options] <video>
 
 DESCRIPTION
-  Converts a video to Apple ProRes
+  Converts a video to Apple ProRes with Apple Compressor or FFmpeg as fallback.
 
 OPTIONS
   -p, --profile <n>    Default: ${ProresProfiles.default} (${ProresProfiles.profiles[ProresProfiles.default]})
@@ -83,11 +99,39 @@ function outputFilename(video) {
 }
 
 export async function prores({ video, profile, start, end, output }) {
-	await ffmpegWithProgress(video, [
-		start ? ['-ss', start] : [],
-		end ? ['-to', end] : [],
-		'-i', video,
-		'-c:v', 'prores_ks', '-profile:v', profile,
-		output
+	const preset = ProresProfiles.compressorPresets[profile]
+	if (existsSync(COMPRESSOR_BIN) && existsSync(preset)) {
+		await compressor({
+			video,
+			preset,
+			start,
+			end,
+			output: replaceDir(COMPRESSOR_OUT_DIR, output)
+		})
+		console.log('file://' + output)
+	}
+	else
+		await ffmpegWithProgress(video, [
+			start ? ['-ss', start] : [],
+			end ? ['-to', end] : [],
+			'-i', video,
+			'-c:v', 'prores_ks', '-profile:v', profile,
+			output
+		].flat())
+}
+
+async function compressor({ video, preset, start, end, output }) {
+	const { stdout, stderr } = await runSilently(COMPRESSOR_BIN, [
+		'-batchname', 'mediasnacks',
+		'-jobpath', video,
+		'-settingpath', preset,
+		'-locationpath', output,
+		start ? ['-in', toTimecode(start)] : [],
+		end ? ['-out', toTimecode(end)] : [],
 	].flat())
+
+	const text = `${stdout}\n${stderr}`
+	const id = text.match(/batchid["'\s:=]+([\w-]+)/i)?.[1] || text.match(/jobid["'\s:=]+([\w-]+)/i)?.[1]
+	if (!id)
+		throw new Error(`Compressor did not return a job id:\n${text}`)
 }

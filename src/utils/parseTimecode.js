@@ -14,3 +14,14 @@ export function parseTimecode(time) {
 
 	return parts[0]
 }
+
+export function toTimecode(t) {
+	const s = Math.floor(parseTimecode(t))
+	const pad = n => String(n).padStart(2, '0')
+	return [
+		pad(Math.floor(s / 3600)),
+		pad(Math.floor(s % 3600 / 60)),
+		pad(s % 60),
+		'00' // ignores frames
+	].join(':')
+}
