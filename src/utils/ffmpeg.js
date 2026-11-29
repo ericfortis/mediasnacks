@@ -35,17 +35,15 @@ export async function ffmpegWithProgress(input, args, onProgress = printProgress
 
 	const startTime = performance.now()
 	p.stdout.on('data', chunk => {
-		const text = chunk.toString()
+		const m = chunk.toString().match(/out_time_us=(\d+)/)
+		if (!m)
+			return
 		const msElapsed = performance.now() - startTime
-		if (text.includes('progress=continue')) {
-			const m = text.match(/out_time_us=(\d+)/)
-			const progress = Number(m[1]) / µsVideoDuration
-			const msETA = msElapsed * (1 - progress) / progress
-			onProgress(progress, msElapsed, msETA)
-		}
-		else
-			onProgress(1, msElapsed, 0)
+		const progress = Number(m[1]) / µsVideoDuration
+		const msETA = msElapsed * (1 - progress) / progress
+		onProgress(progress, msElapsed, msETA)
 	})
+
 	process.on('SIGINT', () => {
 		p?.kill('SIGINT')
 		showCursor()
@@ -57,8 +55,8 @@ export async function ffmpegWithProgress(input, args, onProgress = printProgress
 	await new Promise((resolve, reject) => {
 		p.on('error', reject)
 		p.on('close', code => {
-			if (code === 0) resolve()
-			else reject(Error(`ffmpeg failed with code ${code}`))
+			if (code) reject(Error(`ffmpeg failed with code ${code}`))
+			else resolve()
 		})
 	})
 }

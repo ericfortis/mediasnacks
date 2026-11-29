@@ -39,7 +39,8 @@ const mimes = new class {
 		webp: 'image/webp',
 	}
 	mimeFor(file) {
-		return this.#MIMES[parse(file).ext.toLowerCase().replace('.', '')] || 'application/octect'
+		const ext = parse(file).ext.toLowerCase().slice(1)
+		return this.#MIMES[ext] || 'application/octect'
 	}
 }
 
