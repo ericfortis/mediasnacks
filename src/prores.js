@@ -101,13 +101,8 @@ function outputFilename(video) {
 export async function prores({ video, profile, start, end, output }) {
 	const preset = ProresProfiles.compressorPresets[profile]
 	if (existsSync(COMPRESSOR_BIN) && existsSync(preset)) {
-		await compressor({
-			video,
-			preset,
-			start,
-			end,
-			output: replaceDir(COMPRESSOR_OUT_DIR, output)
-		})
+		output = replaceDir(COMPRESSOR_OUT_DIR, output)
+		await compressor({ video, preset, start, end, output })
 		console.log('file://' + output)
 	}
 	else
