@@ -59,8 +59,8 @@ ${ProresProfiles.table().map(([num, name]) =>
 	`  ${num}: ${name}`).join('\n')}
 
 TIME FORMAT
-  5.1      -- pure seconds
-  20:10.0  -- 20m 10s
+  5.1      -- seconds
+  20:10:12  -- timecode for 20m 10s and 12 frames
 
 EXAMPLES
   mediasnacks prores --end=60 video.mov   // outputs video.prores.mov

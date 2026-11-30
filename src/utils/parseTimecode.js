@@ -15,13 +15,18 @@ export function parseTimecode(time) {
 	return parts[0]
 }
 
-export function toTimecode(t) {
-	const s = Math.floor(parseTimecode(t))
-	const pad = n => String(n).padStart(2, '0')
-	return [
-		pad(Math.floor(s / 3600)),
-		pad(Math.floor(s % 3600 / 60)),
-		pad(s % 60),
-		'00' // ignores frames
-	].join(':')
+export function toTimecode(s) {
+	if (String(s).includes(':'))
+		return s
+
+	const hr = Math.floor(s / 3600)
+	const min = Math.floor(s % 3600 / 60)
+	const res = []
+	if (hr) res.push(hr)
+	if (hr || min) res.push(min)
+	res.push(Math.floor(s % 60))
+	res.push('00') // TODO consider FPS for frames
+	return res
+		.map(n => String(n).padStart(2, '0'))
+		.join(':')
 }
