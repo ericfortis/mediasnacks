@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { printProgress, showCursor } from './printProgress.js'
 import { videoAttrs } from './videoAttrs.js'
 import { runSilently } from './subprocess.js'
+import { parseTimecode } from './parseTimecode.js'
 
 
 async function assertUserHasFFmpeg() {
@@ -24,7 +25,15 @@ export async function ffmpeg(args) {
 
 export async function ffmpegWithProgress(input, args, onProgress = printProgress) {
 	await assertUserHasFFmpeg()
-	const µsVideoDuration = 1e6 * (await videoAttrs(input)).duration
+
+	const start = args.includes('-ss')
+		? parseTimecode(args[args.indexOf('-ss') + 1])
+		: 0
+	const end = args.includes('-to')
+		? parseTimecode(args[args.indexOf('-to') + 1])
+		: (await videoAttrs(input)).duration
+
+	const usRange = (end - start) * 1e6
 
 	const p = spawn('ffmpeg', [
 		'-v', 'error',
@@ -39,7 +48,7 @@ export async function ffmpegWithProgress(input, args, onProgress = printProgress
 		if (!m)
 			return
 		const msElapsed = performance.now() - startTime
-		const progress = Number(m[1]) / µsVideoDuration
+		const progress = Number(m[1]) / usRange
 		const msETA = msElapsed * (1 - progress) / progress
 		onProgress(progress, msElapsed, msETA)
 	})

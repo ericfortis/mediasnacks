@@ -17,6 +17,9 @@ DESCRIPTION
 OPTIONS
   -n, --dup-frame-num <n>  Known frame interval to drop.
                            Default: n=0, which auto-detects repeated frames (slower)
+  -s, --end <time>                         
+  -e, --end <time>                         
+                           
 
 EXAMPLES
   Use n=2 when every other frame is repeated:
@@ -30,6 +33,8 @@ EXAMPLES
 export default async function main() {
 	const { values, files, usage } = await parseOptions(HELP, {
 		'dup-frame-num': { short: 'n' },
+		'start': { short: 's' },
+		'end': { short: 'e' },
 	})
 
 	if (!files.length)
@@ -39,15 +44,21 @@ export default async function main() {
 	if (dupFrameNum && !Number.isInteger(+dupFrameNum))
 		throw usage('Invalid -n. It must be a positive integer.')
 
+	const { start, end } = values
+	if (start && isNaN(parseFloat(start))) throw usage('Invalid --start')
+	if (end && isNaN(parseFloat(end))) throw usage('Invalid --end')
+
 	for (const file of files) {
 		console.log(await infoSummaryShort(file))
-		await dropdups(resolve(file), dupFrameNum)
+		await dropdups(resolve(file), dupFrameNum, start, end)
 	}
 }
 
-export async function dropdups(video, dupFrameNum) {
+export async function dropdups(video, dupFrameNum, start, end) {
 	await ffmpegWithProgress(video, [
 		'-an',
+		start ? ['-ss', start] : [],
+		end ? ['-to', end] : [],
 		'-i', video,
 		'-vf', dupFrameNum
 			? `decimate=cycle=${dupFrameNum}`
@@ -55,7 +66,7 @@ export async function dropdups(video, dupFrameNum) {
 		'-fps_mode', 'cfr',
 		'-c:v', 'prores_ks', '-profile:v', PROFILE,
 		makeOutputPath(video)
-	])
+	].flat())
 }
 
 function makeOutputPath(video) {

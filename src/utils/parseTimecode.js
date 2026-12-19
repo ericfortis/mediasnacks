@@ -1,3 +1,4 @@
+/** Converts time or timecode to seconds */
 export function parseTimecode(time) {
 	if (Number.isFinite(time))
 		return time
