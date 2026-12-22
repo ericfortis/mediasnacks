@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { parseOptions } from './utils/parseOptions.js'
 import { ffmpegWithProgress } from './utils/ffmpeg.js'
 import { runSilently } from './utils/subprocess.js'
-import { parseTimecode, toTimecode } from './utils/parseTimecode.js'
+import { timeToSeconds, toTimecode } from './utils/Time.js'
 import { replaceDir } from './utils/fs-utils.js'
 import { infoSummaryShort } from './info.js'
 

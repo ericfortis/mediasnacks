@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { printProgress, showCursor } from './printProgress.js'
 import { videoAttrs } from './videoAttrs.js'
 import { runSilently } from './subprocess.js'
-import { parseTimecode } from './parseTimecode.js'
+import { timeToSeconds } from './Time.js'
 
 
 async function assertUserHasFFmpeg() {
@@ -26,14 +26,14 @@ export async function ffmpeg(args) {
 export async function ffmpegWithProgress(input, args, onProgress = printProgress) {
 	await assertUserHasFFmpeg()
 
-	const start = args.includes('-ss')
-		? parseTimecode(args[args.indexOf('-ss') + 1])
+	const vStart = args.includes('-ss')
+		? timeToSeconds(args[args.indexOf('-ss') + 1])
 		: 0
-	const end = args.includes('-to')
-		? parseTimecode(args[args.indexOf('-to') + 1])
+	const vEnd = args.includes('-to')
+		? timeToSeconds(args[args.indexOf('-to') + 1])
 		: (await videoAttrs(input)).duration
 
-	const usRange = (end - start) * 1e6
+	const vTimespan = vEnd - vStart
 
 	const p = spawn('ffmpeg', [
 		'-v', 'error',
@@ -42,13 +42,13 @@ export async function ffmpegWithProgress(input, args, onProgress = printProgress
 		...args
 	], { stdio: ['inherit', 'pipe', 'pipe'] })
 
-	const startTime = performance.now()
+	const taskStart = performance.now()
 	p.stdout.on('data', chunk => {
 		const m = chunk.toString().match(/out_time_us=(\d+)/)
 		if (!m)
 			return
-		const msElapsed = performance.now() - startTime
-		const progress = Number(m[1]) / usRange
+		const msElapsed = performance.now() - taskStart
+		const progress = Number(m[1]) / vTimespan * 1e6
 		const msETA = msElapsed * (1 - progress) / progress
 		onProgress(progress, msElapsed, msETA)
 	})

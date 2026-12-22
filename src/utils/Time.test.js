@@ -1,9 +1,9 @@
 import { equal } from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { parseTimecode, toTimecode } from './parseTimecode.js'
+import { timeToSeconds, toTimecode } from './Time.js'
 
 
-describe('parseTimecode', () => {
+describe('timeToSeconds', () => {
 	[
 		[3.5, 3.5],
 		['90', 90],
@@ -12,7 +12,7 @@ describe('parseTimecode', () => {
 		['1:01:30', 3690],
 		['1:01:30.250', 3690.25],
 	].forEach(([input, expected]) =>
-		test(input, () => equal(parseTimecode(input), expected)))
+		test(input, () => equal(timeToSeconds(input), expected)))
 })
 
 

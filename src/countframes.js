@@ -1,6 +1,6 @@
 import { parseOptions } from './utils/parseOptions.js'
 import { videoAttrs } from './utils/videoAttrs.js'
-import { parseTimecode } from './utils/parseTimecode.js'
+import { timeToSeconds } from './utils/Time.js'
 
 
 const HELP = `
@@ -41,8 +41,8 @@ export default async function main() {
 export async function countframes({ video, fps, start, end }) {
 	const v = await videoAttrs(video)
 	const duration = parseFloat(v.duration || 0)
-	const startSecs = start ? parseTimecode(start) : 0
-	const endSecs = end ? parseTimecode(end) : duration
+	const startSecs = start ? timeToSeconds(start) : 0
+	const endSecs = end ? timeToSeconds(end) : duration
 	const actualFps = fps ? Number(fps) : eval(v.r_frame_rate)
 	return Math.ceil(Math.max(0, endSecs - startSecs) * actualFps)
 }
