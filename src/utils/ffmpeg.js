@@ -48,7 +48,7 @@ export async function ffmpegWithProgress(input, args, onProgress = printProgress
 		if (!m)
 			return
 		const msElapsed = performance.now() - taskStart
-		const progress = Number(m[1]) / vTimespan * 1e6
+		const progress = Math.min(1, Number(m[1]) / (vTimespan * 1e6))
 		const msETA = msElapsed * (1 - progress) / progress
 		onProgress(progress, msElapsed, msETA)
 	})

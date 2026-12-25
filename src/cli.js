@@ -30,6 +30,7 @@ const COMMANDS = {
 	vdiff: ['./vdiff.sh', 'Plays a video with the difference of two videos'],
 	vsplit: ['./vsplit.js', 'Splits a video into multiple clips from CSV timestamps'],
 	vtrim: ['./vtrim.js', 'Trims video from start to end time'],
+	rewrap: ['./rewrap.js', 'Changes containers to .mov by default'],
 	prores: ['./prores.js', 'Converts video to ProRes\n'],
 
 	flattendir: ['./flattendir.sh', 'Moves all files to top dir and deletes dirs'],
